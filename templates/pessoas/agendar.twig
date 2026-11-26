@@ -1,0 +1,118 @@
+{% extends 'layout/app.twig' %}
+{% import 'partials/ui.twig' as ui %}
+
+{% block title %}Agendar · {{ pessoa.nome }}{% endblock %}
+
+{% set h2_class = 'text-[11px] font-bold text-ink-label uppercase tracking-wider' %}
+
+{% block content %}
+<div class="max-w-lg mx-auto px-6 py-6 space-y-4">
+
+  {# ── Cabeçalho ───────────────────────────────────────────────────────── #}
+  <div class="flex items-center gap-3">
+    {{ ui.voltar(url('/pessoas/' ~ pessoa.id)) }}
+    <div>
+      <h1 class="text-[17px] font-bold text-ink tracking-tight">Registrar Contato / Agendamento</h1>
+      <p class="text-[12px] text-ink-muted mt-0.5">{{ pessoa.nome }}</p>
+    </div>
+  </div>
+
+  {# ── Telefones para contato ──────────────────────────────────────────── #}
+  {% if contatos is not empty %}
+    <section class="bg-card border border-border-soft rounded-card p-4 space-y-2.5">
+      <h2 class="{{ h2_class }}">Telefones para contato</h2>
+      <div class="space-y-2">
+        {% for c in contatos %}
+          {% set num = c.numero|so_digitos %}
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-btn bg-app border border-border-inner">
+            <div class="flex items-center gap-2.5 min-w-0">
+              {{ c.whatsapp ? icon('message-circle', 15, 'text-status-emerald-dot') : icon('phone', 15, 'text-ink-hint') }}
+              <div class="min-w-0">
+                <p class="text-[13px] font-semibold text-ink">{{ c.numero }}</p>
+                {% if c.nome_contato %}
+                  <p class="text-[11px] text-ink-muted truncate">{{ c.nome_contato }}{{ c.parentesco ? ' (' ~ c.parentesco ~ ')' : '' }}</p>
+                {% endif %}
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              {% if c.whatsapp and num %}
+                <a href="https://wa.me/55{{ num }}" target="_blank" rel="noopener noreferrer"
+                   class="px-2.5 py-1 text-[11px] font-semibold rounded-btn bg-status-emerald-bg text-status-emerald-text border border-status-emerald-dot/20 hover:opacity-80 transition-fast">
+                  WhatsApp
+                </a>
+              {% endif %}
+              {% if num %}
+                <a href="tel:{{ num }}"
+                   class="px-2.5 py-1 text-[11px] font-medium rounded-btn border border-border-soft text-ink-muted hover:text-ink hover:bg-white transition-fast">
+                  Ligar
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {# ── Aviso: já existe um registro em aberto ──────────────────────────── #}
+  {% if agendamento_ativo %}
+    <div class="flex items-start gap-2.5 px-3.5 py-2.5 rounded-btn bg-status-amber-bg border border-status-amber-dot/30 text-[12px] text-status-amber-text">
+      {{ icon('info', 14, 'mt-0.5 text-status-amber-dot') }}
+      <span>
+        Esta pessoa já possui um registro em aberto ({{ agendamento_ativo.resultado == 'agendado' ? 'Agendado' : 'Em contato' }}).
+        Ao salvar, as informações serão atualizadas.
+      </span>
+    </div>
+  {% endif %}
+
+  <form method="post" action="{{ url('/pessoas/' ~ pessoa.id ~ '/agendar') }}" class="space-y-4" data-agendamento data-loading-form novalidate>
+    {{ csrf_field() }}
+
+    {# O que aconteceu? #}
+    <section class="bg-card border border-border-soft rounded-card p-5 space-y-2">
+      <h2 class="{{ h2_class }} mb-3">O que aconteceu? *</h2>
+      {% for r in resultados %}
+        {% set marcado = old.resultado == r.value %}
+        <label data-opcao class="flex items-start gap-3 p-3 rounded-btn border cursor-pointer transition-fast {{ marcado ? 'border-ink bg-app' : 'border-border-soft hover:border-ink-hint' }}">
+          <input type="radio" name="resultado" value="{{ r.value }}" {{ marcado ? 'checked' : '' }} class="mt-0.5 accent-ink">
+          <div>
+            <p data-opcao-titulo class="text-[13px] font-semibold {{ marcado ? 'text-ink' : 'text-ink-muted' }}">{{ r.label }}</p>
+            <p class="text-[11px] text-ink-hint mt-0.5">{{ r.desc }}</p>
+          </div>
+        </label>
+      {% endfor %}
+    </section>
+
+    {# Data e hora (obrigatória só quando "Agendado") #}
+    {% set precisa = old.resultado == 'agendado' %}
+    <section data-secao-data class="bg-card border rounded-card p-5 transition-fast {{ precisa ? 'border-ink' : 'border-border-soft opacity-60 pointer-events-none' }}">
+      <label for="dia_hora" class="flex items-center text-[11px] font-bold text-ink-label uppercase tracking-wider mb-1.5">
+        {{ icon('calendar-days', 11, 'mr-1.5') }}
+        Data e hora do atendimento&nbsp;<span data-data-sufixo>{{ precisa ? '*' : '(opcional)' }}</span>
+      </label>
+      <input id="dia_hora" type="datetime-local" name="dia_hora" value="{{ old.dia_hora }}"
+             class="w-full px-3 py-2.5 border border-border-soft rounded-btn text-[13px] text-ink bg-app focus:bg-white transition-fast">
+    </section>
+
+    {# Observação #}
+    <section class="bg-card border border-border-soft rounded-card p-5">
+      <label for="observacao" class="block text-[11px] font-bold text-ink-label uppercase tracking-wider mb-1.5">Observação (opcional)</label>
+      <textarea id="observacao" name="observacao" rows="3" placeholder="Alguma observação sobre este contato ou agendamento…"
+                class="w-full px-3 py-2.5 border border-border-soft rounded-btn text-[13px] text-ink bg-app focus:bg-white resize-none transition-fast">{{ old.observacao }}</textarea>
+    </section>
+
+    <p data-erro class="{{ erro ?? false ? '' : 'hidden' }} text-[12px] text-status-red-dot bg-status-red-bg border border-status-red-dot/20 rounded-btn px-4 py-2.5">{{ erro ?? '' }}</p>
+
+    <div class="flex items-center justify-end gap-2 pb-6">
+      <a href="{{ url('/pessoas/' ~ pessoa.id) }}" data-back
+         class="px-4 py-2.5 rounded-btn border border-border-soft text-[13px] font-medium text-ink-muted hover:bg-app transition-fast">
+        Cancelar
+      </a>
+      <button id="btn-salvar-agendamento" type="submit" data-loading
+              class="flex items-center gap-2 px-5 py-2.5 rounded-btn bg-ink text-white text-[13px] font-semibold hover:opacity-90 disabled:opacity-60 transition-fast">
+        {{ agendamento_ativo ? 'Atualizar Registro' : 'Salvar Registro' }}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

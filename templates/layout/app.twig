@@ -1,0 +1,46 @@
+{% extends 'layout/base.twig' %}
+
+{% set menu = [
+  { href: '/',           label: 'Lista de Espera',     icone: 'layout-list',   ativo: caminho_atual == '/' or caminho_atual starts with '/pessoas' },
+  { href: '/agenda',     label: 'Agenda',              icone: 'calendar-days', ativo: caminho_atual starts with '/agenda' },
+  { href: '/atividades', label: 'Tipos de Atividades', icone: 'sparkles',      ativo: caminho_atual starts with '/atividades' },
+] %}
+
+{% block body %}
+<div class="min-h-screen bg-app flex">
+  {# ── Sidebar ─────────────────────────────────────────────────────────── #}
+  <aside class="w-56 shrink-0 bg-card border-r border-border-soft flex flex-col sticky top-0 h-screen">
+    <div class="px-5 py-5 border-b border-border-soft">
+      <span class="text-[15px] font-bold text-ink tracking-tight leading-tight">Lista de Espera</span>
+    </div>
+
+    <nav class="flex-1 px-3 py-4 space-y-0.5">
+      {% for item in menu %}
+        <a href="{{ url(item.href) }}"
+           class="flex items-center gap-2.5 px-3 py-2 rounded-btn text-[13px] transition-fast {{ item.ativo ? 'text-ink font-bold bg-app' : 'text-ink-muted font-medium hover:bg-app' }}">
+          {{ icon(item.icone, 15) }}
+          {{ item.label }}
+        </a>
+      {% endfor %}
+    </nav>
+
+    <div class="px-3 pb-5 space-y-1">
+      {% if usuario.email ?? null %}
+        <p class="px-3 text-[11px] text-ink-hint truncate" title="{{ usuario.email }}">{{ usuario.email }}</p>
+      {% endif %}
+      <form method="post" action="{{ url('/logout') }}">
+        {{ csrf_field() }}
+        <button type="submit" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-btn text-[13px] text-ink-muted font-medium hover:bg-app transition-fast">
+          {{ icon('log-out', 15) }}
+          Sair
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  {# ── Conteúdo principal ──────────────────────────────────────────────── #}
+  <main class="flex-1 min-w-0">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

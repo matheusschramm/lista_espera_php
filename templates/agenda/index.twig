@@ -1,0 +1,107 @@
+{% extends 'layout/app.twig' %}
+
+{% block title %}Agenda · Lista de Espera{% endblock %}
+
+{% block content %}
+<div class="flex flex-col min-h-screen">
+  {# ── Cabeçalho ───────────────────────────────────────────────────────── #}
+  <div class="px-6 pt-6 pb-4 border-b border-border-soft bg-card">
+    <div class="flex items-center gap-2.5">
+      {{ icon('calendar-days', 18, 'text-ink-muted') }}
+      <h1 class="text-[17px] font-bold text-ink tracking-tight">Agenda</h1>
+      <span class="ml-1 text-[11px] font-semibold text-ink-hint bg-app border border-border-soft px-2 py-0.5 rounded-full">
+        {{ total }} {{ total == 1 ? 'agendamento' : 'agendamentos' }}
+      </span>
+    </div>
+    <p class="text-[12px] text-ink-hint mt-1 ml-7">Atendimentos com data e hora marcados</p>
+  </div>
+
+  {# ── Conteúdo ────────────────────────────────────────────────────────── #}
+  <div class="flex-1 px-6 py-5 space-y-6">
+
+    {% if erro %}
+      <p class="text-center text-[13px] text-status-red-dot py-12">Erro ao carregar a agenda. Verifique a conexão.</p>
+    {% elseif total == 0 %}
+      <div class="flex flex-col items-center justify-center py-20 gap-2 text-center">
+        {{ icon('calendar-days', 32, 'text-border-soft') }}
+        <p class="text-[14px] font-medium text-ink-muted">Nenhum agendamento confirmado</p>
+        <p class="text-[12px] text-ink-hint">Os agendamentos com data marcada aparecerão aqui.</p>
+      </div>
+    {% endif %}
+
+    {# Hoje e próximos dias #}
+    {% for grupo in grupos_futuros %}
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-[12px] font-bold capitalize {{ grupo.hoje ? 'text-status-emerald-text' : 'text-ink-muted' }}">{{ grupo.titulo }}</span>
+          {% if grupo.hoje %}
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-status-emerald-bg text-status-emerald-text">Hoje</span>
+          {% endif %}
+        </div>
+
+        <ul class="space-y-2">
+          {% for a in grupo.itens %}
+            <li>
+              <a href="{{ url('/pessoas/' ~ a.pessoas.id) }}"
+                 class="flex items-center gap-4 bg-card border border-border-soft rounded-card px-4 py-3.5 cursor-pointer hover:border-ink-hint transition-fast group">
+                <div class="flex items-center gap-1.5 shrink-0 w-14">
+                  {{ icon('clock', 12, 'text-ink-hint') }}
+                  <span class="text-[13px] font-bold text-ink">{{ a.dia_hora|hora }}</span>
+                </div>
+
+                <div class="w-px h-8 bg-border-soft shrink-0"></div>
+
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    {{ icon('user', 12, 'text-ink-hint') }}
+                    <span class="text-[13px] font-semibold text-ink truncate">{{ a.pessoas.nome ?? '—' }}</span>
+                  </div>
+                  {% if a.pessoas.bairros.nome ?? false %}
+                    <p class="text-[11px] text-ink-hint mt-0.5 ml-4">{{ a.pessoas.bairros.nome }}</p>
+                  {% endif %}
+                  {% if a.observacao %}
+                    <p class="text-[11px] text-ink-muted mt-0.5 ml-4 truncate">{{ a.observacao }}</p>
+                  {% endif %}
+                </div>
+
+                {{ icon('chevron-right', 14, 'text-ink-hint group-hover:text-ink transition-fast') }}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
+
+    {# Agendamentos anteriores (recolhidos) #}
+    {% if grupos_passados is not empty %}
+      <details class="group">
+        <summary class="text-[11px] font-bold text-ink-label uppercase tracking-wider cursor-pointer hover:text-ink transition-fast list-none flex items-center gap-1.5 py-1">
+          {{ icon('chevron-right', 12, 'transition-transform group-open:rotate-90') }}
+          Agendamentos anteriores ({{ total_passados }})
+        </summary>
+
+        <div class="mt-3 space-y-4 opacity-70">
+          {% for grupo in grupos_passados %}
+            <div>
+              <p class="text-[11px] font-bold text-ink-label uppercase tracking-wider mb-2 capitalize">{{ grupo.titulo }}</p>
+              <ul class="space-y-1.5">
+                {% for a in grupo.itens %}
+                  <li>
+                    <a href="{{ url('/pessoas/' ~ a.pessoas.id) }}"
+                       class="flex items-center gap-3 bg-card border border-border-inner rounded-btn px-4 py-2.5 cursor-pointer hover:border-border-soft transition-fast group/item">
+                      {{ icon('clock', 12, 'text-ink-hint') }}
+                      <span class="text-[12px] font-bold text-ink-muted w-10 shrink-0">{{ a.dia_hora|hora }}</span>
+                      <span class="text-[12px] text-ink-muted truncate flex-1">{{ a.pessoas.nome ?? '—' }}</span>
+                      {{ icon('chevron-right', 12, 'text-ink-hint group-hover/item:text-ink transition-fast') }}
+                    </a>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endfor %}
+        </div>
+      </details>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

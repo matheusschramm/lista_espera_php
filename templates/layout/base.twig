@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sistema interno de gestão da fila de espera">
+  <title>{% block title %}Lista de Espera{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+
+  {# Tailwind (versão CDN, sem etapa de build) com as cores do projeto #}
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script src="{{ asset('tailwind.config.js') }}"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ asset('app.css') }}">
+</head>
+<body class="bg-app">
+  {% block body %}{% endblock %}
+
+  {# ── Avisos (toasts) ─────────────────────────────────────────────────── #}
+  <div id="toasts" class="fixed top-5 right-6 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none">
+    {% for aviso in avisos ?? [] %}
+      {% include 'partials/toast.twig' with { tipo: aviso.tipo, mensagem: aviso.mensagem } %}
+    {% endfor %}
+  </div>
+
+  {# ── Modal de confirmação (usado por formulários com data-confirm) ───── #}
+  <div id="confirm-dialog" class="fixed inset-0 z-50 hidden items-center justify-center px-4" role="dialog" aria-modal="true">
+    <div class="absolute inset-0 bg-black/30 backdrop-blur-sm" data-confirm-cancel></div>
+    <div class="relative bg-card border border-border-soft rounded-modal shadow-modal w-full max-w-sm p-6">
+      <button type="button" data-confirm-cancel class="absolute top-4 right-4 text-ink-hint hover:text-ink transition-fast">
+        {{ icon('x', 16) }}
+      </button>
+      <h2 data-confirm-title class="text-[15px] font-bold text-ink mb-2">Confirmar ação</h2>
+      <p data-confirm-message class="text-[13px] text-ink-muted leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 mt-6">
+        <button type="button" data-confirm-cancel class="px-4 py-2 rounded-btn text-[13px] font-medium text-ink-muted hover:bg-app border border-border-soft transition-fast">
+          Cancelar
+        </button>
+        <button type="button" data-confirm-ok class="px-4 py-2 rounded-btn text-[13px] font-semibold text-white bg-ink hover:opacity-90 transition-fast">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <template id="toast-template">
+    {% include 'partials/toast.twig' with { tipo: 'erro', mensagem: '' } %}
+  </template>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="{{ asset('app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

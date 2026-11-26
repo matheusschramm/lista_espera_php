@@ -1,0 +1,61 @@
+{#
+  Componentes visuais reutilizáveis.
+  Uso: {% import 'partials/ui.twig' as ui %} ... {{ ui.status_badge('Agendado') }}
+#}
+
+{# Paleta de cada status (tokens definidos em public/assets/tailwind.config.js) #}
+{% macro cores_status(descricao) %}
+  {%- set mapa = {
+    'Aguardando':             'slate',
+    'Em contato':             'amber',
+    'Agendado':               'emerald',
+    'Não atendeu/respondeu':  'orange',
+    'Pessoa não compareceu':  'rose',
+    'Agendamento cancelado':  'violet',
+    'Não tem mais interesse': 'red',
+    'Cadastrado':             'teal',
+  } -%}
+  {{- mapa[descricao] ?? 'slate' -}}
+{% endmacro %}
+
+{% macro status_badge(descricao) %}
+  {%- set c = _self.cores_status(descricao)|trim -%}
+  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-status-{{ c }}-bg text-status-{{ c }}-text">
+    <span class="w-1.5 h-1.5 rounded-full shrink-0 bg-status-{{ c }}-dot"></span>
+    {{ descricao }}
+  </span>
+{%- endmacro %}
+
+{% macro cad_unico() %}
+  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-status-sky-bg text-status-sky-text border border-status-sky-dot/30">CadÚnico</span>
+{%- endmacro %}
+
+{# Botão "voltar": usa o histórico do navegador quando possível #}
+{% macro voltar(href) %}
+  <a href="{{ href }}" data-back class="p-1.5 rounded-btn text-ink-hint hover:text-ink hover:bg-border-soft transition-fast shrink-0" title="Voltar">
+    {{ icon('arrow-left', 16) }}
+  </a>
+{%- endmacro %}
+
+{# Combobox de múltipla seleção de atividades (comportamento em app.js) #}
+{% macro atividades_combobox(atividades, selecionadas, nome_campo) %}
+  <div data-atividades-combobox data-name="{{ nome_campo ?? 'atividades[]' }}" class="space-y-2.5">
+    <script type="application/json" data-options>{{ atividades|map(a => { id: a.id, descricao: a.descricao })|json_script }}</script>
+    <script type="application/json" data-selected>{{ (selecionadas ?? [])|json_script }}</script>
+    <div class="relative">
+      <div class="relative">
+        {{ icon('search', 13, 'absolute left-3 top-1/2 -translate-y-1/2 text-ink-hint pointer-events-none') }}
+        <input type="text" data-input autocomplete="off" placeholder="Buscar atividade para adicionar…"
+               class="w-full pl-8 pr-9 py-2.5 border border-border-soft rounded-btn text-[13px] text-ink bg-app placeholder:text-ink-hint focus:bg-white focus:border-ink transition-fast">
+        <button type="button" tabindex="-1" data-toggle class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-ink-hint hover:text-ink transition-fast">
+          {{ icon('chevron-down', 13, 'transition-transform duration-200') }}
+        </button>
+      </div>
+      <div data-dropdown class="hidden absolute z-40 mt-1 w-full bg-card border border-border-soft rounded-btn shadow-modal overflow-hidden">
+        <ul data-list class="max-h-52 overflow-auto py-1"></ul>
+      </div>
+    </div>
+    <div data-tags class="hidden flex-wrap items-center gap-1.5 pt-1"></div>
+    <div data-hidden></div>
+  </div>
+{%- endmacro %}

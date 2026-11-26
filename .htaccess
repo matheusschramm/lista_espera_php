@@ -1,0 +1,4 @@
+# XAMPP: http://localhost/lista_espera → pasta public/
+# Assim .env, vendor/, src/ etc. nunca ficam acessíveis pelo navegador.
+RewriteEngine On
+RewriteRule ^(.*)$ public/$1 [L]

@@ -1,0 +1,139 @@
+{% extends 'layout/app.twig' %}
+
+{% block title %}Tipos de Atividades · Lista de Espera{% endblock %}
+
+{% set th_class = 'px-6 py-2.5 text-[10px] font-bold uppercase tracking-wider text-ink-label' %}
+
+{% block content %}
+<div class="flex flex-col min-h-screen" data-lista-atividades>
+  {# ── Cabeçalho ───────────────────────────────────────────────────────── #}
+  <div class="px-6 pt-6 pb-4 border-b border-border-soft bg-card">
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-2.5">
+        {{ icon('sparkles', 18, 'text-ink-muted') }}
+        <h1 class="text-[17px] font-bold text-ink tracking-tight">Tipos de Atividades</h1>
+        <span data-contador data-singular="atividade" data-plural="atividades"
+              class="ml-1 text-[11px] font-semibold text-ink-hint bg-app border border-border-soft px-2 py-0.5 rounded-full">
+          {{ atividades|length }} {{ atividades|length == 1 ? 'atividade' : 'atividades' }}
+        </span>
+      </div>
+      <button id="btn-nova-atividade" type="button" data-abrir-modal
+              class="flex items-center gap-1.5 px-3.5 py-2 rounded-btn bg-ink text-white text-[12px] font-semibold hover:opacity-90 transition-fast">
+        {{ icon('plus', 13, '', 2.5) }}
+        Nova Atividade
+      </button>
+    </div>
+
+    <div class="relative">
+      {{ icon('search', 14, 'absolute left-3 top-1/2 -translate-y-1/2 text-ink-hint pointer-events-none') }}
+      <input id="busca-atividade" type="text" data-busca autocomplete="off" placeholder="Buscar atividade por nome…"
+             class="w-full pl-8 pr-4 py-2 border border-border-soft rounded-btn text-[13px] text-ink bg-app placeholder:text-ink-hint focus:bg-white focus:border-ink transition-fast">
+    </div>
+  </div>
+
+  {# ── Tabela ──────────────────────────────────────────────────────────── #}
+  <div class="flex-1">
+    <table class="w-full text-left border-collapse">
+      <thead class="sticky top-0 z-10 bg-app border-b border-border-soft">
+        <tr>
+          <th class="{{ th_class }} w-24">ID</th>
+          <th class="{{ th_class }}">Nome da Atividade</th>
+          <th class="{{ th_class }} text-right w-32">Ações</th>
+        </tr>
+      </thead>
+      <tbody class="bg-card">
+        {% if erro %}
+          <tr>
+            <td colspan="3" class="px-6 py-12 text-center text-[13px] text-status-red-dot">
+              Erro ao carregar tipos de atividades. Verifique sua conexão.
+            </td>
+          </tr>
+        {% endif %}
+
+        {% for a in atividades %}
+          <tr data-linha data-nome="{{ a.descricao|lower }}" class="border-b border-border-inner hover:bg-app group transition-fast">
+            <td class="px-6 py-3.5 text-[12px] font-mono text-ink-hint">#{{ a.id }}</td>
+            <td class="px-6 py-3.5"><span class="text-[13px] font-semibold text-ink">{{ a.descricao }}</span></td>
+            <td class="px-6 py-3.5 text-right">
+              <div class="flex items-center justify-end gap-1">
+                <button type="button" data-abrir-modal data-id="{{ a.id }}" data-descricao="{{ a.descricao }}" title="Editar atividade"
+                        class="p-1.5 rounded-btn text-ink-hint hover:text-ink hover:bg-card transition-fast">
+                  {{ icon('pencil', 14) }}
+                </button>
+                <form method="post" action="{{ url('/atividades/' ~ a.id ~ '/excluir') }}"
+                      data-confirm
+                      data-confirm-title="Excluir Atividade"
+                      data-confirm-message='Tem certeza que deseja excluir a atividade "{{ a.descricao }}"? Esta ação removerá a opção do sistema.'
+                      data-confirm-label="Excluir Atividade"
+                      data-confirm-danger>
+                  {{ csrf_field() }}
+                  <button type="submit" title="Excluir atividade"
+                          class="p-1.5 rounded-btn text-ink-hint hover:text-status-red-dot hover:bg-status-red-bg/50 transition-fast">
+                    {{ icon('trash-2', 14) }}
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+
+        {% if not erro %}
+          <tr data-vazio class="{{ atividades is empty ? '' : 'hidden' }}">
+            <td colspan="3" class="px-6 py-16 text-center">
+              <p class="text-[14px] font-medium text-ink-muted">Nenhuma atividade encontrada</p>
+              <p class="text-[12px] text-ink-hint mt-1"
+                 data-vazio-filtro="Tente buscar por outro termo."
+                 data-vazio-geral='Clique em "Nova Atividade" para cadastrar a primeira opção.'>
+                Clique em "Nova Atividade" para cadastrar a primeira opção.
+              </p>
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{# ── Modal de criação / edição ─────────────────────────────────────────── #}
+<div id="modal-atividade" class="fixed inset-0 z-50 {{ modal ?? false ? 'flex' : 'hidden' }} items-center justify-center px-4"
+     data-url-criar="{{ url('/atividades') }}" data-url-editar="{{ url('/atividades/') }}">
+  <div class="absolute inset-0 bg-black/30 backdrop-blur-sm" data-fechar-modal></div>
+  <div class="relative bg-card border border-border-soft rounded-modal shadow-modal w-full max-w-md p-6">
+    <button type="button" data-fechar-modal class="absolute top-4 right-4 text-ink-hint hover:text-ink transition-fast">{{ icon('x', 16) }}</button>
+
+    {% set editando = modal.id ?? false %}
+    <h2 data-modal-titulo class="text-[16px] font-bold text-ink mb-1">{{ editando ? 'Editar Atividade' : 'Nova Atividade' }}</h2>
+    <p data-modal-texto class="text-[12px] text-ink-muted mb-4"
+       data-texto-criar="Cadastre uma nova opção de atividade de interesse para a fila de espera."
+       data-texto-editar="Atualize o nome do tipo de atividade disponibilizada.">
+      {{ editando ? 'Atualize o nome do tipo de atividade disponibilizada.' : 'Cadastre uma nova opção de atividade de interesse para a fila de espera.' }}
+    </p>
+
+    <form method="post" action="{{ editando ? url('/atividades/' ~ modal.id) : url('/atividades') }}" class="space-y-4" data-loading-form>
+      {{ csrf_field() }}
+      <div>
+        <label for="campo-atividade" class="block text-[11px] font-bold text-ink-label uppercase tracking-wider mb-1.5">Nome da Atividade *</label>
+        <input id="campo-atividade" name="descricao" type="text" value="{{ modal.descricao ?? '' }}" required
+               placeholder="Ex: Dança Sênior, Hidroginástica, Pintura…"
+               class="w-full px-3.5 py-2.5 border border-border-soft rounded-btn text-[13px] text-ink bg-app focus:bg-white focus:border-ink transition-fast">
+      </div>
+
+      <div data-modal-erro class="{{ modal.erro ?? false ? 'flex' : 'hidden' }} items-start gap-2 p-3 rounded-btn bg-status-red-bg border border-status-red-dot/20 text-[12px] text-status-red-text">
+        {{ icon('circle-alert', 15, 'text-status-red-dot mt-0.5') }}
+        <span>{{ modal.erro ?? '' }}</span>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" data-fechar-modal
+                class="px-4 py-2 rounded-btn text-[13px] font-medium text-ink-muted hover:bg-app border border-border-soft transition-fast">
+          Cancelar
+        </button>
+        <button type="submit" data-loading data-modal-botao data-texto-criar="Cadastrar Atividade" data-texto-editar="Salvar Alterações"
+                class="flex items-center gap-1.5 px-4 py-2 rounded-btn text-[13px] font-semibold text-white bg-ink hover:opacity-90 transition-fast disabled:opacity-60">
+          {{ editando ? 'Salvar Alterações' : 'Cadastrar Atividade' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

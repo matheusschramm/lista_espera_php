@@ -1,0 +1,104 @@
+{% extends 'layout/app.twig' %}
+{% import 'partials/ui.twig' as ui %}
+
+{% block content %}
+<div class="flex flex-col min-h-screen" data-lista-pessoas>
+  {# ── Cabeçalho ───────────────────────────────────────────────────────── #}
+  <div class="px-6 pt-6 pb-4 border-b border-border-soft bg-card">
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-2.5">
+        {{ icon('users', 18, 'text-ink-muted') }}
+        <h1 class="text-[17px] font-bold text-ink tracking-tight">Lista de Espera</h1>
+        <span data-contador data-singular="pessoa" data-plural="pessoas"
+              class="ml-1 text-[11px] font-semibold text-ink-hint bg-app border border-border-soft px-2 py-0.5 rounded-full">
+          {{ pessoas|length }} {{ pessoas|length == 1 ? 'pessoa' : 'pessoas' }}
+        </span>
+      </div>
+      <a id="btn-nova-pessoa" href="{{ url('/pessoas/novo') }}"
+         class="flex items-center gap-1.5 px-3.5 py-2 rounded-btn bg-ink text-white text-[12px] font-semibold hover:opacity-90 transition-fast">
+        {{ icon('plus', 13, '', 2.5) }}
+        Nova Pessoa
+      </a>
+    </div>
+
+    {# Busca #}
+    <div class="relative mb-3">
+      {{ icon('search', 14, 'absolute left-3 top-1/2 -translate-y-1/2 text-ink-hint pointer-events-none') }}
+      <input id="busca-nome" type="text" placeholder="Buscar por nome…" data-busca autocomplete="off"
+             class="w-full pl-8 pr-4 py-2 border border-border-soft rounded-btn text-[13px] text-ink bg-app placeholder:text-ink-hint focus:bg-white focus:border-ink transition-fast">
+    </div>
+
+    {# Filtros por status #}
+    <div class="flex flex-wrap gap-1.5">
+      {% for desc in todos_status %}
+        {% set c = ui.cores_status(desc)|trim %}
+        <button type="button" data-filtro-status="{{ desc }}"
+                data-classes-ativo="border-status-{{ c }}-dot text-status-{{ c }}-text bg-status-{{ c }}-bg"
+                data-classes-inativo="border-border-soft text-ink-hint bg-transparent hover:border-ink-hint"
+                class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-fast border-border-soft text-ink-hint bg-transparent hover:border-ink-hint">
+          {{ desc }}
+        </button>
+      {% endfor %}
+      <button type="button" data-limpar-filtros
+              class="hidden px-2.5 py-1 rounded-full text-[11px] font-semibold text-ink-hint hover:text-ink transition-fast underline">
+        Limpar filtros
+      </button>
+    </div>
+  </div>
+
+  {# ── Tabela ──────────────────────────────────────────────────────────── #}
+  <div class="flex-1">
+    <table class="w-full text-left border-collapse">
+      <thead class="sticky top-0 z-10 bg-app border-b border-border-soft">
+        <tr>
+          {% for col in ['Nome', 'Idade', 'Bairro', 'Período', 'Status', 'Cadastrado em'] %}
+            <th class="px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider text-ink-label">{{ col }}</th>
+          {% endfor %}
+          <th class="px-4 py-2.5 w-8"></th>
+        </tr>
+      </thead>
+      <tbody class="bg-card">
+        {% if erro %}
+          <tr>
+            <td colspan="7" class="px-4 py-12 text-center text-[13px] text-status-red-dot">
+              Erro ao carregar dados. Verifique a conexão com o Supabase.
+            </td>
+          </tr>
+        {% endif %}
+
+        {% for p in pessoas %}
+          <tr data-linha data-nome="{{ p.nome|lower }}" data-status="{{ p.status.descricao ?? '' }}"
+              data-href="{{ url('/pessoas/' ~ p.id) }}"
+              class="border-b border-border-inner cursor-pointer hover:bg-app group transition-fast">
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-2">
+                <a href="{{ url('/pessoas/' ~ p.id) }}" class="text-[13px] font-semibold text-ink group-hover:text-ink/80 transition-fast">{{ p.nome }}</a>
+                {% if p.cad_unico %}{{ ui.cad_unico() }}{% endif %}
+              </div>
+            </td>
+            <td class="px-4 py-3 text-[13px] text-ink-muted">{{ p.data_nascimento|idade }} anos</td>
+            <td class="px-4 py-3 text-[13px] text-ink-muted">{{ p.bairros.nome ?? '—' }}</td>
+            <td class="px-4 py-3 text-[13px] text-ink-muted">{{ p.periodos.descricao ?? '—' }}</td>
+            <td class="px-4 py-3">{{ ui.status_badge(p.status.descricao ?? '—') }}</td>
+            <td class="px-4 py-3 text-[12px] text-ink-hint">{{ p.criado_em|data_br }}</td>
+            <td class="px-4 py-3 text-ink-hint group-hover:text-ink transition-fast">{{ icon('chevron-right', 14) }}</td>
+          </tr>
+        {% endfor %}
+
+        {% if not erro %}
+          <tr data-vazio class="{{ pessoas is empty ? '' : 'hidden' }}">
+            <td colspan="7" class="px-4 py-16 text-center">
+              <p class="text-[14px] font-medium text-ink-muted">Nenhuma pessoa encontrada</p>
+              <p class="text-[12px] text-ink-hint mt-1"
+                 data-vazio-filtro="Tente ajustar os filtros de busca."
+                 data-vazio-geral='Clique em "Nova Pessoa" para adicionar o primeiro registro.'>
+                Clique em "Nova Pessoa" para adicionar o primeiro registro.
+              </p>
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

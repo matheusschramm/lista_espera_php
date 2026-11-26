@@ -1,0 +1,8 @@
+{% set sucesso = tipo == 'sucesso' %}
+<div data-toast class="pointer-events-auto animate-toast shadow-lg rounded-card border p-3.5 flex items-start gap-3 backdrop-blur-sm {{ sucesso ? 'bg-status-emerald-bg border-status-emerald-dot/30' : 'bg-status-red-bg border-status-red-dot/30' }}">
+  {{ icon(sucesso ? 'circle-check' : 'circle-alert', 18, (sucesso ? 'text-status-emerald-dot' : 'text-status-red-dot') ~ ' mt-0.5') }}
+  <div data-toast-message class="flex-1 text-[13px] font-medium leading-snug {{ sucesso ? 'text-status-emerald-text' : 'text-status-red-text' }}">{{ mensagem }}</div>
+  <button type="button" data-toast-close title="Fechar aviso" class="{{ sucesso ? 'text-status-emerald-dot/70 hover:text-status-emerald-dot' : 'text-status-red-dot/70 hover:text-status-red-dot' }} transition-fast p-0.5 rounded">
+    {{ icon('x', 15) }}
+  </button>
+</div>

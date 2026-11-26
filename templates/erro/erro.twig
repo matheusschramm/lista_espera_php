@@ -1,0 +1,16 @@
+{% extends usuario ? 'layout/app.twig' : 'layout/base.twig' %}
+
+{% block title %}Erro · Lista de Espera{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto px-6 py-16 text-center space-y-2">
+  <p class="text-[14px] text-status-red-dot font-medium">Ocorreu um erro ao falar com o banco de dados.</p>
+  <p class="text-[12px] text-ink-muted">{{ mensagem }}</p>
+  {% if detalhes %}<p class="text-[11px] text-ink-hint font-mono">{{ detalhes }}</p>{% endif %}
+  <a href="{{ url('/') }}" class="inline-block mt-2 text-[12px] text-ink-muted underline">Voltar à lista</a>
+</div>
+{% endblock %}
+
+{% block body %}
+  {% if usuario %}{{ parent() }}{% else %}{{ block('content') }}{% endif %}
+{% endblock %}
