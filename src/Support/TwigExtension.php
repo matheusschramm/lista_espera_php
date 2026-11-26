@@ -40,12 +40,25 @@ final class TwigExtension extends AbstractExtension
             new TwigFilter('data_hora_br', fn (?string $v) => Datas::parse($v)?->format('d/m/Y, H:i') ?? '—'),
             new TwigFilter('hora', fn (?string $v) => Datas::parse($v)?->format('H:i') ?? '—'),
             new TwigFilter('so_digitos', fn (?string $v) => preg_replace('/\D/', '', (string) $v)),
+            new TwigFilter('telefone', [self::class, 'telefone']),
             // JSON seguro para colocar dentro de <script type="application/json">
             new TwigFilter('json_script', fn (mixed $v) => json_encode(
                 $v,
                 JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE
             ), ['is_safe' => ['html']]),
         ];
+    }
+
+    /** "47998123344" → "(47) 99812-3344"; "4735218899" → "(47) 3521-8899". Outros formatos ficam como estão. */
+    public static function telefone(?string $numero): string
+    {
+        $d = preg_replace('/\D/', '', (string) $numero);
+
+        return match (strlen($d)) {
+            11      => sprintf('(%s) %s-%s', substr($d, 0, 2), substr($d, 2, 5), substr($d, 7)),
+            10      => sprintf('(%s) %s-%s', substr($d, 0, 2), substr($d, 2, 4), substr($d, 6)),
+            default => (string) $numero,
+        };
     }
 
     public function icon(string $name, int $size = 16, string $class = '', float $strokeWidth = 2): string

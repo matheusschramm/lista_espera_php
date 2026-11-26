@@ -86,9 +86,15 @@ final class PessoaController extends Controller
 
         if ($erro === null) {
             try {
-                // 1. Cria o bairro, se for um novo
+                // 1. Cria o bairro, se for um novo (reaproveita se já existir com
+                //    outra grafia de maiúsculas/minúsculas, ex.: "centro" e "Centro")
                 if ($novoBairro !== '') {
-                    $bairroId = $this->supabase->from('bairros')
+                    $existente = self::buscarPorNome(
+                        $this->supabase->from('bairros')->select('id, nome')->get(),
+                        'nome',
+                        $novoBairro
+                    );
+                    $bairroId = $existente['id'] ?? $this->supabase->from('bairros')
                         ->select('id')
                         ->insert(['nome' => $novoBairro])[0]['id'];
                 }
@@ -178,17 +184,11 @@ final class PessoaController extends Controller
     {
         $id = (int) $args['id'];
 
-        try {
-            $pessoa = $this->supabase->from('pessoas')
-                ->select('*, bairros(nome), periodos(descricao), status(id, descricao, exclui_registro)')
-                ->eq('id', $id)
-                ->single();
-        } catch (SupabaseException) {
-            return $this->render($request, $response, 'erro/nao_encontrado.twig', [], 404);
-        }
-
-        // Demais dados da ficha, buscados em paralelo
+        // Todos os dados da ficha, buscados em paralelo (uma única "ida" ao Supabase)
         $dados = $this->supabase->all([
+            'pessoa'           => $this->supabase->from('pessoas')
+                ->select('*, bairros(nome), periodos(descricao), status(id, descricao, exclui_registro)')
+                ->eq('id', $id),
             'contatos'         => $this->supabase->from('contatos')->select('*')->eq('pessoa_id', $id)->order('id'),
             'atividades'       => $this->supabase->from('pessoa_atividade')->select('atividade_id, atividades(id, descricao)')->eq('pessoa_id', $id),
             'todas_atividades' => $this->supabase->from('atividades')->select('id, descricao')->order('descricao'),
@@ -197,11 +197,16 @@ final class PessoaController extends Controller
             'todos_status'     => $this->supabase->from('status')->select('id, descricao, exclui_registro')->order('ordem'),
         ]);
 
+        if (count($dados['pessoa']) !== 1) {
+            return $this->render($request, $response, 'erro/nao_encontrado.twig', [], 404);
+        }
+        $dados['pessoa'] = $dados['pessoa'][0];
+
         $dados['atividades'] = array_values(array_filter(array_column($dados['atividades'], 'atividades')));
         usort($dados['atividades'], fn ($a, $b) => strcoll($a['descricao'], $b['descricao']));
         $dados['atividades_ids'] = array_column($dados['atividades'], 'id');
 
-        return $this->render($request, $response, 'pessoas/ficha.twig', $dados + ['pessoa' => $pessoa]);
+        return $this->render($request, $response, 'pessoas/ficha.twig', $dados);
     }
 
     /** Substitui as atividades de interesse da pessoa. */

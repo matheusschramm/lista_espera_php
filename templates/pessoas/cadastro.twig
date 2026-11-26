@@ -10,7 +10,7 @@
 <div class="flex flex-col min-h-screen relative">
 
   {# ── Cabeçalho fixo ──────────────────────────────────────────────────── #}
-  <div class="sticky top-0 z-20 bg-card border-b border-border-soft px-6 py-3 flex items-center justify-between gap-3">
+  <div class="sticky top-0 z-20 bg-card border-b border-border-soft px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-3">
       {{ ui.voltar(url('/')) }}
       <h1 class="text-[16px] font-bold text-ink tracking-tight">Nova Pessoa</h1>
@@ -29,7 +29,7 @@
 
   {# ── Formulário ──────────────────────────────────────────────────────── #}
   <form id="form-cadastro" method="post" action="{{ url('/pessoas') }}" novalidate data-cadastro
-        class="w-full max-w-2xl mx-auto px-6 py-6 space-y-6">
+        class="w-full max-w-2xl mx-auto px-4 sm:px-6 py-6 space-y-6">
     {{ csrf_field() }}
 
     {# Dados pessoais #}

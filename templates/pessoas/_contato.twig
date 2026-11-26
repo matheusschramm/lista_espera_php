@@ -9,7 +9,7 @@
     </button>
   </div>
 
-  <input type="tel" name="contatos[{{ idx }}][numero]" value="{{ c.numero ?? '' }}" placeholder="(00) 00000-0000" data-numero
+  <input type="tel" name="contatos[{{ idx }}][numero]" value="{{ c.numero ?? '' }}" placeholder="(00) 00000-0000" maxlength="15" inputmode="tel" data-numero
          class="w-full px-3 py-2.5 border border-border-soft rounded-btn text-[13px] text-ink bg-app focus:bg-white transition-fast">
 
   <label class="flex items-center gap-2 cursor-pointer w-fit">
@@ -17,7 +17,7 @@
     <span class="text-[12px] text-ink-muted font-medium">WhatsApp</span>
   </label>
 
-  <div class="grid grid-cols-2 gap-2">
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
     <div>
       <label class="block text-[10px] font-bold text-ink-label uppercase tracking-wider mb-1">Quem atende (opcional)</label>
       <input type="text" name="contatos[{{ idx }}][nome_contato]" value="{{ c.nome_contato ?? '' }}" placeholder="Nome de quem atende"

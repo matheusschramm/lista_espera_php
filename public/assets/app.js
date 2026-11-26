@@ -448,6 +448,23 @@
     renderTags();
   });
 
+  // ─── Máscara de telefone: (47) 99812-3344 / (47) 3521-8899 ─────────────────
+
+  const mascaraTelefone = (valor) => {
+    const d = valor.replace(/\D/g, '').slice(0, 11);
+    if (d.length <= 2) return d.length ? `(${d}` : '';
+    if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+    if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+    return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+  };
+
+  document.addEventListener('input', (e) => {
+    if (!e.target.matches('input[type="tel"]')) return;
+    const apagando = e.inputType?.startsWith('delete');
+    if (!apagando) e.target.value = mascaraTelefone(e.target.value);
+  });
+  $$('input[type="tel"]').forEach((el) => { if (el.value) el.value = mascaraTelefone(el.value); });
+
   // ─── Telefones do cadastro (adicionar / remover) ───────────────────────────
 
   $$('[data-contatos]').forEach((root) => {

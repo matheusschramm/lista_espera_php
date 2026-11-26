@@ -6,7 +6,7 @@
 {% set h2_class = 'text-[11px] font-bold text-ink-label uppercase tracking-wider' %}
 
 {% block content %}
-<div class="max-w-lg mx-auto px-6 py-6 space-y-4">
+<div class="max-w-lg mx-auto px-4 sm:px-6 py-6 space-y-4">
 
   {# ── Cabeçalho ───────────────────────────────────────────────────────── #}
   <div class="flex items-center gap-3">
@@ -28,7 +28,7 @@
             <div class="flex items-center gap-2.5 min-w-0">
               {{ c.whatsapp ? icon('message-circle', 15, 'text-status-emerald-dot') : icon('phone', 15, 'text-ink-hint') }}
               <div class="min-w-0">
-                <p class="text-[13px] font-semibold text-ink">{{ c.numero }}</p>
+                <p class="text-[13px] font-semibold text-ink">{{ c.numero|telefone }}</p>
                 {% if c.nome_contato %}
                   <p class="text-[11px] text-ink-muted truncate">{{ c.nome_contato }}{{ c.parentesco ? ' (' ~ c.parentesco ~ ')' : '' }}</p>
                 {% endif %}

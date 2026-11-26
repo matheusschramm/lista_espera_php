@@ -98,16 +98,8 @@ final class AgendamentoController extends Controller
     /** Pessoa, telefones e o agendamento em aberto (em_contato/agendado), se houver. */
     private function carregar(int $id): ?array
     {
-        try {
-            $pessoa = $this->supabase->from('pessoas')
-                ->select('id, nome, status:status_id(id, descricao)')
-                ->eq('id', $id)
-                ->single();
-        } catch (SupabaseException) {
-            return null;
-        }
-
-        [$contatos, $ativos] = $this->supabase->all([
+        [$pessoas, $contatos, $ativos] = $this->supabase->all([
+            $this->supabase->from('pessoas')->select('id, nome, status:status_id(id, descricao)')->eq('id', $id),
             $this->supabase->from('contatos')->select('*')->eq('pessoa_id', $id)->order('id'),
             $this->supabase->from('agendamentos')
                 ->select('*')
@@ -117,8 +109,12 @@ final class AgendamentoController extends Controller
                 ->limit(1),
         ]);
 
+        if (count($pessoas) !== 1) {
+            return null;
+        }
+
         return [
-            'pessoa'            => $pessoa,
+            'pessoa'            => $pessoas[0],
             'contatos'          => $contatos,
             'agendamento_ativo' => $ativos[0] ?? null,
             'resultados'        => self::RESULTADOS,

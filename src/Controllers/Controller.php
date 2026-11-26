@@ -53,6 +53,18 @@ abstract class Controller
         return trim((string) ($dados[$campo] ?? ''));
     }
 
+    /** Procura um registro pelo nome, ignorando maiúsculas/minúsculas e espaços extras. */
+    protected static function buscarPorNome(array $registros, string $campo, string $nome): ?array
+    {
+        $alvo = mb_strtolower(preg_replace('/\s+/u', ' ', trim($nome)));
+        foreach ($registros as $r) {
+            if (mb_strtolower(preg_replace('/\s+/u', ' ', trim((string) $r[$campo]))) === $alvo) {
+                return $r;
+            }
+        }
+        return null;
+    }
+
     /** Converte uma lista de IDs vinda do formulário em inteiros únicos. */
     protected static function ids(mixed $valores): array
     {

@@ -1,22 +1,46 @@
 {% extends 'layout/base.twig' %}
 
 {% set menu = [
-  { href: '/',           label: 'Lista de Espera',     icone: 'layout-list',   ativo: caminho_atual == '/' or caminho_atual starts with '/pessoas' },
-  { href: '/agenda',     label: 'Agenda',              icone: 'calendar-days', ativo: caminho_atual starts with '/agenda' },
-  { href: '/atividades', label: 'Tipos de Atividades', icone: 'sparkles',      ativo: caminho_atual starts with '/atividades' },
+  { href: '/',           label: 'Lista de Espera',     curto: 'Lista',      icone: 'layout-list',   ativo: caminho_atual == '/' or caminho_atual starts with '/pessoas' },
+  { href: '/agenda',     label: 'Agenda',              curto: 'Agenda',     icone: 'calendar-days', ativo: caminho_atual starts with '/agenda' },
+  { href: '/atividades', label: 'Tipos de Atividades', curto: 'Atividades', icone: 'sparkles',      ativo: caminho_atual starts with '/atividades' },
 ] %}
 
 {% block body %}
-<div class="min-h-screen bg-app flex">
-  {# ── Sidebar ─────────────────────────────────────────────────────────── #}
-  <aside class="w-56 shrink-0 bg-card border-r border-border-soft flex flex-col sticky top-0 h-screen">
+<div class="min-h-screen bg-app md:flex">
+
+  {# ── Barra superior (celular / telas estreitas) ──────────────────────── #}
+  <header class="md:hidden bg-card border-b border-border-soft">
+    <div class="flex items-center justify-between px-4 pt-3">
+      <span class="text-[15px] font-bold text-ink tracking-tight">Lista de Espera</span>
+      <form method="post" action="{{ url('/logout') }}">
+        {{ csrf_field() }}
+        <button type="submit" title="Sair" class="flex items-center gap-1.5 px-2 py-1.5 rounded-btn text-[12px] text-ink-muted font-medium hover:bg-app transition-fast">
+          {{ icon('log-out', 14) }}
+          Sair
+        </button>
+      </form>
+    </div>
+    <nav class="flex gap-1 px-2 py-2 overflow-x-auto">
+      {% for item in menu %}
+        <a href="{{ url(item.href) }}"
+           class="flex items-center gap-1.5 px-3 py-1.5 rounded-btn text-[12px] whitespace-nowrap transition-fast {{ item.ativo ? 'text-ink font-bold bg-app' : 'text-ink-muted font-medium hover:bg-app' }}">
+          {{ icon(item.icone, 14) }}
+          {{ item.curto }}
+        </a>
+      {% endfor %}
+    </nav>
+  </header>
+
+  {# ── Menu lateral (telas a partir de 768px) ──────────────────────────── #}
+  <aside class="hidden md:flex w-56 shrink-0 bg-card border-r border-border-soft flex-col sticky top-0 h-screen">
     <div class="px-5 py-5 border-b border-border-soft">
       <span class="text-[15px] font-bold text-ink tracking-tight leading-tight">Lista de Espera</span>
     </div>
 
     <nav class="flex-1 px-3 py-4 space-y-0.5">
       {% for item in menu %}
-        <a href="{{ url(item.href) }}"
+        <a href="{{ url(item.href) }}" {{ item.ativo ? 'aria-current="page"' : '' }}
            class="flex items-center gap-2.5 px-3 py-2 rounded-btn text-[13px] transition-fast {{ item.ativo ? 'text-ink font-bold bg-app' : 'text-ink-muted font-medium hover:bg-app' }}">
           {{ icon(item.icone, 15) }}
           {{ item.label }}

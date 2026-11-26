@@ -54,6 +54,16 @@ final class AtividadeController extends Controller
             $erro = 'O nome da atividade é obrigatório.';
         } else {
             try {
+                // O banco só barra nomes idênticos; aqui "yoga" e "Yoga" também contam como repetidos
+                $repetida = self::buscarPorNome(
+                    $this->supabase->from('atividades')->select('id, descricao')->get(),
+                    'descricao',
+                    $descricao
+                );
+                if ($repetida && (int) $repetida['id'] !== $id) {
+                    throw new SupabaseException(self::MSG_DUPLICADA, '23505');
+                }
+
                 if ($id) {
                     $this->supabase->from('atividades')->eq('id', $id)->update(['descricao' => $descricao]);
                     Flash::sucesso('Atividade atualizada.');

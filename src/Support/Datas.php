@@ -64,12 +64,14 @@ final class Datas
         return self::parse($valor)?->format('Y-m-d\TH:i') ?? '';
     }
 
-    /** Ex.: "terça-feira, 25 de novembro de 2026" */
+    /** Ex.: "Terça-feira, 25 de novembro de 2026" */
     public static function extenso(DateTimeImmutable $data): string
     {
+        $dia = self::DIAS[(int) $data->format('w')];
+
         return sprintf(
             '%s, %02d de %s de %s',
-            self::DIAS[(int) $data->format('w')],
+            mb_strtoupper(mb_substr($dia, 0, 1)) . mb_substr($dia, 1),
             (int) $data->format('j'),
             self::MESES[(int) $data->format('n') - 1],
             $data->format('Y'),

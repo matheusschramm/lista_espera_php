@@ -19,7 +19,8 @@
   {% block body %}{% endblock %}
 
   {# ── Avisos (toasts) ─────────────────────────────────────────────────── #}
-  <div id="toasts" class="fixed top-5 right-6 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none">
+  {# No canto inferior para não cobrir os botões do cabeçalho (ex.: "Nova Pessoa") #}
+  <div id="toasts" class="fixed bottom-5 right-5 left-5 sm:left-auto z-[60] flex flex-col gap-2 sm:max-w-sm sm:w-full pointer-events-none">
     {% for aviso in avisos ?? [] %}
       {% include 'partials/toast.twig' with { tipo: aviso.tipo, mensagem: aviso.mensagem } %}
     {% endfor %}
