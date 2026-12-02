@@ -1,7 +1,11 @@
 {% extends 'layout/app.twig' %}
 {% import 'partials/ui.twig' as ui %}
 
-{% block title %}Nova Pessoa · Lista de Espera{% endblock %}
+{# Mesmo formulário para cadastrar (pessoa_id vazio) e editar uma pessoa #}
+{% set editando = pessoa_id ?? false %}
+{% set voltar_para = editando ? url('/pessoas/' ~ pessoa_id) : url('/') %}
+
+{% block title %}{{ editando ? 'Editar Pessoa' : 'Nova Pessoa' }} · Lista de Espera{% endblock %}
 
 {% set input_class = 'w-full px-3 py-2.5 border border-border-soft rounded-btn text-[13px] text-ink bg-app focus:bg-white transition-fast' %}
 {% set label_class = 'block text-[11px] font-bold text-ink-label uppercase tracking-wider mb-1.5' %}
@@ -12,23 +16,23 @@
   {# ── Cabeçalho fixo ──────────────────────────────────────────────────── #}
   <div class="sticky top-0 z-20 bg-card border-b border-border-soft px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-3">
-      {{ ui.voltar(url('/')) }}
-      <h1 class="text-[16px] font-bold text-ink tracking-tight">Nova Pessoa</h1>
+      {{ ui.voltar(voltar_para) }}
+      <h1 class="text-[16px] font-bold text-ink tracking-tight">{{ editando ? 'Editar Pessoa' : 'Nova Pessoa' }}</h1>
     </div>
     <div class="flex items-center gap-2">
-      <a href="{{ url('/') }}" data-back
+      <a href="{{ voltar_para }}" data-back
          class="px-4 py-2 rounded-btn border border-border-soft text-[13px] font-medium text-ink-muted hover:bg-app transition-fast">
         Cancelar
       </a>
       <button id="btn-salvar-pessoa" type="submit" form="form-cadastro" data-loading
               class="flex items-center gap-2 px-5 py-2 rounded-btn bg-ink text-white text-[13px] font-semibold hover:opacity-90 disabled:opacity-60 transition-fast">
-        Salvar Pessoa
+        {{ editando ? 'Salvar Alterações' : 'Salvar Pessoa' }}
       </button>
     </div>
   </div>
 
   {# ── Formulário ──────────────────────────────────────────────────────── #}
-  <form id="form-cadastro" method="post" action="{{ url('/pessoas') }}" novalidate data-cadastro
+  <form id="form-cadastro" method="post" action="{{ editando ? url('/pessoas/' ~ pessoa_id ~ '/editar') : url('/pessoas') }}" novalidate data-cadastro
         class="w-full max-w-2xl mx-auto px-4 sm:px-6 py-6 space-y-6">
     {{ csrf_field() }}
 

@@ -22,9 +22,15 @@
       {{ ui.voltar(url('/')) }}
       <div>
         <h1 class="text-[18px] font-bold text-ink tracking-tight leading-tight">{{ pessoa.nome }}</h1>
-        <div class="flex items-center gap-2 mt-1.5">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1.5">
           {{ ui.status_badge(pessoa.status.descricao ?? '—') }}
           {% if pessoa.cad_unico %}{{ ui.cad_unico() }}{% endif %}
+          {% if posicao %}
+            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-muted" title="Posição na fila de espera, pela ordem de cadastro">
+              {{ icon('list-ordered', 12, 'text-ink-hint') }}
+              {{ posicao }}º de {{ na_fila }} na fila
+            </span>
+          {% endif %}
         </div>
       </div>
     </div>
@@ -37,7 +43,14 @@
 
   {# ── Dados pessoais ──────────────────────────────────────────────────── #}
   <section class="bg-card border border-border-soft rounded-card p-5">
-    <h2 class="{{ h2_class }} mb-3">Dados Pessoais</h2>
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="{{ h2_class }}">Dados Pessoais</h2>
+      <a id="btn-editar-pessoa" href="{{ url('/pessoas/' ~ pessoa.id ~ '/editar') }}"
+         class="flex items-center gap-1 text-[11px] font-semibold text-ink-muted hover:text-ink transition-fast">
+        {{ icon('pencil', 12) }}
+        Editar
+      </a>
+    </div>
     <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
       <div>
         <dt class="{{ dt_class }}">Nascimento</dt>

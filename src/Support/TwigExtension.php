@@ -25,6 +25,8 @@ final class TwigExtension extends AbstractExtension
             new TwigFunction('asset', fn (string $path) => $this->basePath . '/assets/' . ltrim($path, '/')),
             // Ícone do Lucide (https://lucide.dev), desenhado pelo app.js
             new TwigFunction('icon', [$this, 'icon'], ['is_safe' => ['html']]),
+            // Nome e iniciais do usuário logado, para o avatar do menu
+            new TwigFunction('perfil', [self::class, 'perfil']),
             new TwigFunction('csrf_field', fn () => sprintf(
                 '<input type="hidden" name="_csrf" value="%s">',
                 htmlspecialchars(Csrf::token(), ENT_QUOTES)
@@ -46,6 +48,33 @@ final class TwigExtension extends AbstractExtension
                 $v,
                 JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE
             ), ['is_safe' => ['html']]),
+        ];
+    }
+
+    /**
+     * Nome para exibição e iniciais do usuário.
+     * Sem nome cadastrado, monta a partir do e-mail:
+     * "matheus.schramm@unidavi.edu.br" → "Matheus Schramm" / "MS".
+     */
+    public static function perfil(?array $usuario): array
+    {
+        $email = (string) ($usuario['email'] ?? '');
+        $nome  = trim((string) ($usuario['nome'] ?? ''));
+
+        if ($nome === '') {
+            $partes = preg_split('/[._\-+]+/', strstr($email, '@', true) ?: $email, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            $nome = implode(' ', array_map(fn ($p) => mb_convert_case($p, MB_CASE_TITLE), array_slice($partes, 0, 3)));
+        }
+
+        $palavras = preg_split('/\s+/u', $nome, -1, PREG_SPLIT_NO_EMPTY) ?: ['?'];
+        $iniciais = count($palavras) > 1
+            ? mb_substr($palavras[0], 0, 1) . mb_substr(end($palavras), 0, 1)
+            : mb_substr($palavras[0], 0, 2);
+
+        return [
+            'nome'     => $nome ?: 'Usuário',
+            'email'    => $email,
+            'iniciais' => mb_strtoupper($iniciais),
         ];
     }
 

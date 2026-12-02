@@ -42,6 +42,8 @@ $app->group('', function (RouteCollectorProxy $r) use ($auth, $pessoas, $agendam
     $r->get('/pessoas/novo', [$pessoas, 'create']);
     $r->post('/pessoas', [$pessoas, 'store']);
     $r->get('/pessoas/{id:\d+}', [$pessoas, 'show']);
+    $r->get('/pessoas/{id:\d+}/editar', [$pessoas, 'edit']);
+    $r->post('/pessoas/{id:\d+}/editar', [$pessoas, 'update']);
     $r->post('/pessoas/{id:\d+}/atividades', [$pessoas, 'updateAtividades']);
     $r->post('/pessoas/{id:\d+}/status', [$pessoas, 'updateStatus']);
     $r->post('/pessoas/{id:\d+}/excluir', [$pessoas, 'destroy']);

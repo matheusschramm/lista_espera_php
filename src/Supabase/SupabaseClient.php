@@ -114,6 +114,10 @@ class SupabaseClient
             'user'          => [
                 'id'    => $session['user']['id'] ?? null,
                 'email' => $session['user']['email'] ?? null,
+                // Nome, se tiver sido preenchido no Supabase (user_metadata)
+                'nome'  => $session['user']['user_metadata']['full_name']
+                    ?? $session['user']['user_metadata']['name']
+                    ?? null,
             ],
         ];
     }

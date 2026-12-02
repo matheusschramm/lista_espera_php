@@ -6,6 +6,8 @@
   { href: '/atividades', label: 'Tipos de Atividades', curto: 'Atividades', icone: 'sparkles',      ativo: caminho_atual starts with '/atividades' },
 ] %}
 
+{% set eu = perfil(usuario) %}
+
 {% block body %}
 <div class="min-h-screen bg-app md:flex">
 
@@ -13,13 +15,19 @@
   <header class="md:hidden bg-card border-b border-border-soft">
     <div class="flex items-center justify-between px-4 pt-3">
       <span class="text-[15px] font-bold text-ink tracking-tight">Lista de Espera</span>
-      <form method="post" action="{{ url('/logout') }}">
-        {{ csrf_field() }}
-        <button type="submit" title="Sair" class="flex items-center gap-1.5 px-2 py-1.5 rounded-btn text-[12px] text-ink-muted font-medium hover:bg-app transition-fast">
-          {{ icon('log-out', 14) }}
-          Sair
-        </button>
-      </form>
+      <div class="flex items-center gap-1">
+        <span title="{{ eu.nome }} · {{ eu.email }}" aria-hidden="true"
+              class="w-7 h-7 rounded-full bg-ink text-white flex items-center justify-center text-[10px] font-bold tracking-wide">
+          {{ eu.iniciais }}
+        </span>
+        <form method="post" action="{{ url('/logout') }}">
+          {{ csrf_field() }}
+          <button type="submit" title="Sair" class="flex items-center gap-1.5 px-2 py-1.5 rounded-btn text-[12px] text-ink-muted font-medium hover:bg-app transition-fast">
+            {{ icon('log-out', 14) }}
+            Sair
+          </button>
+        </form>
+      </div>
     </div>
     <nav class="flex gap-1 px-2 py-2 overflow-x-auto">
       {% for item in menu %}
@@ -33,7 +41,7 @@
   </header>
 
   {# ── Menu lateral (telas a partir de 768px) ──────────────────────────── #}
-  <aside class="hidden md:flex w-56 shrink-0 bg-card border-r border-border-soft flex-col sticky top-0 h-screen">
+  <aside class="hidden md:flex w-60 shrink-0 bg-card border-r border-border-soft flex-col sticky top-0 h-screen">
     <div class="px-5 py-5 border-b border-border-soft">
       <span class="text-[15px] font-bold text-ink tracking-tight leading-tight">Lista de Espera</span>
     </div>
@@ -48,17 +56,24 @@
       {% endfor %}
     </nav>
 
-    <div class="px-3 pb-5 space-y-1">
-      {% if usuario.email ?? null %}
-        <p class="px-3 text-[11px] text-ink-hint truncate" title="{{ usuario.email }}">{{ usuario.email }}</p>
-      {% endif %}
-      <form method="post" action="{{ url('/logout') }}">
-        {{ csrf_field() }}
-        <button type="submit" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-btn text-[13px] text-ink-muted font-medium hover:bg-app transition-fast">
-          {{ icon('log-out', 15) }}
-          Sair
-        </button>
-      </form>
+    {# Usuário logado: avatar com iniciais, nome, e-mail e botão de sair #}
+    <div class="p-3 border-t border-border-soft">
+      <div class="flex items-center gap-2 py-1.5 pl-1.5 pr-1 rounded-card bg-app border border-border-inner">
+        <span class="w-8 h-8 shrink-0 rounded-full bg-ink text-white flex items-center justify-center text-[11px] font-bold tracking-wide ring-2 ring-white shadow-sm" aria-hidden="true">
+          {{ eu.iniciais }}
+        </span>
+        <div class="min-w-0 flex-1 leading-tight">
+          <p class="text-[12px] font-semibold text-ink truncate" title="{{ eu.nome }}">{{ eu.nome }}</p>
+          <p class="text-[11px] text-ink-hint truncate mt-0.5" title="{{ eu.email }}">{{ eu.email }}</p>
+        </div>
+        <form method="post" action="{{ url('/logout') }}">
+          {{ csrf_field() }}
+          <button type="submit" title="Sair" aria-label="Sair"
+                  class="p-1.5 rounded-btn text-ink-hint hover:text-status-red-dot hover:bg-status-red-bg transition-fast">
+            {{ icon('log-out', 15) }}
+          </button>
+        </form>
+      </div>
     </div>
   </aside>
 

@@ -96,9 +96,16 @@ Acesse <http://localhost:8000>.
 | Rota                     | Tela                                                         |
 |--------------------------|--------------------------------------------------------------|
 | `/login`                 | Login (usuários do Supabase Auth)                            |
-| `/`                      | Lista de espera, com busca por nome e filtro por status     |
+| `/`                      | Lista de espera com posição na fila, busca por nome e filtro por status |
 | `/pessoas/novo`          | Cadastro de pessoa (bairro, período, atividades, telefones)  |
 | `/pessoas/{id}`          | Ficha da pessoa: dados, atividades, agendamentos, histórico, troca de status e exclusão |
+| `/pessoas/{id}/editar`   | Edição dos dados da pessoa (mesmo formulário do cadastro)    |
 | `/pessoas/{id}/agendar`  | Registrar contato / agendamento                              |
 | `/agenda`                | Agendamentos marcados, agrupados por dia                     |
 | `/atividades`            | Cadastro dos tipos de atividade                              |
+
+### Posição na fila
+
+A fila segue a ordem de cadastro (`criado_em`). Só contam as pessoas cujo status
+**não** encerra o registro (`status.exclui_registro = false`). Quem está como
+"Não tem mais interesse" ou "Cadastrado" aparece com "—" e não ocupa posição.

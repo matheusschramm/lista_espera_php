@@ -51,6 +51,7 @@
     <table class="w-full text-left border-collapse min-w-[760px] md:min-w-0">
       <thead class="sticky top-0 z-10 bg-app border-b border-border-soft">
         <tr>
+          <th class="pl-4 pr-1 py-2.5 text-[10px] font-bold uppercase tracking-wider text-ink-label w-14" title="Posição na fila de espera (ordem de cadastro)">Fila</th>
           {% for col in ['Nome', 'Idade', 'Bairro', 'Período', 'Status', 'Cadastrado em'] %}
             <th class="px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider text-ink-label">{{ col }}</th>
           {% endfor %}
@@ -60,7 +61,7 @@
       <tbody class="bg-card">
         {% if erro %}
           <tr>
-            <td colspan="7" class="px-4 py-12 text-center text-[13px] text-status-red-dot">
+            <td colspan="8" class="px-4 py-12 text-center text-[13px] text-status-red-dot">
               Erro ao carregar dados. Verifique a conexão com o Supabase.
             </td>
           </tr>
@@ -70,6 +71,13 @@
           <tr data-linha data-nome="{{ p.nome|lower }}" data-status="{{ p.status.descricao ?? '' }}"
               data-href="{{ url('/pessoas/' ~ p.id) }}"
               class="border-b border-border-inner cursor-pointer hover:bg-app group transition-fast">
+            <td class="pl-4 pr-1 py-3">
+              {% if p.posicao %}
+                <span class="inline-flex items-center justify-center min-w-[2rem] h-6 px-1.5 rounded-md bg-app border border-border-soft text-[11px] font-bold text-ink tabular-nums">{{ p.posicao }}º</span>
+              {% else %}
+                <span class="text-[12px] text-ink-label" title="Fora da fila (registro encerrado)">—</span>
+              {% endif %}
+            </td>
             <td class="px-4 py-3">
               <div class="flex items-center gap-2">
                 <a href="{{ url('/pessoas/' ~ p.id) }}" class="text-[13px] font-semibold text-ink group-hover:text-ink/80 transition-fast">{{ p.nome }}</a>
@@ -87,7 +95,7 @@
 
         {% if not erro %}
           <tr data-vazio class="{{ pessoas is empty ? '' : 'hidden' }}">
-            <td colspan="7" class="px-4 py-16 text-center">
+            <td colspan="8" class="px-4 py-16 text-center">
               <p class="text-[14px] font-medium text-ink-muted">Nenhuma pessoa encontrada</p>
               <p class="text-[12px] text-ink-hint mt-1"
                  data-vazio-filtro="Tente ajustar os filtros de busca."
